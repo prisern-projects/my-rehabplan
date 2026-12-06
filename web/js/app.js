@@ -1,4 +1,4 @@
-import { PLAN_NOTE } from './exercises.js';
+import { PLAN_NOTE, WEEKLY_GOAL } from './exercises.js';
 import { store, save, plan, activePlan, targetText, dayKey, daysBetween } from './store.js';
 import { fx, unlockAudio, keepAwake } from './feedback.js';
 import { initUpdates, hasUpdate, updateVersion, applyUpdate, checkForUpdates, appVersion } from './updates.js';
@@ -369,15 +369,15 @@ function viewHome() {
     card = `<div class="card hero done">
       <div class="eyebrow">Today</div>
       <h2>Done for today ✓</h2>
-      <p class="muted">Great work. Tomorrow is a rest day – take a short walk.</p>
+      <p class="muted">Great work. The plan is ${WEEKLY_GOAL} workouts a week.</p>
       <button class="btn primary big" data-act="start">Start another workout</button>
       ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Log a walk</button>'}
     </div>`;
   } else if (status === 'rest') {
     card = `<div class="card hero rest">
       <div class="eyebrow">Rest day</div>
-      <h2>Take a short walk 🚶</h2>
-      <p class="muted">You trained yesterday. The plan is every other day, but you can train whenever you like.</p>
+      <h2>Recovery day 🌿</h2>
+      <p class="muted">You trained yesterday. The plan is ${WEEKLY_GOAL} times a week, but you can train whenever you like.</p>
       ${walkedToday ? '<p class="ok">✓ Walk logged today</p>' : ''}
       <button class="btn primary big" data-act="start">Start workout</button>
       ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Log a walk</button>'}
@@ -404,7 +404,8 @@ function viewHome() {
   const since = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
   const w14 = store.history.filter((h) => h.type === 'workout' && h.date > since(14)).length;
   const k14 = store.history.filter((h) => h.type === 'walk' && h.date > since(14)).length;
-  const total = store.history.filter((h) => h.type === 'workout').length;
+  const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const weekDays = new Set(store.history.filter((h) => h.type === 'workout' && h.date >= dayKey(monday)).map((h) => h.date)).size;
 
   return `<header class="top"><div><div class="date">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Back Rehab</h1></div></header>
   <main class="page">
@@ -413,9 +414,9 @@ function viewHome() {
       <div class="row between"><h3>Last 14 days</h3><span class="legend"><span class="dot w"></span>workout <span class="dot k"></span>walk</span></div>
       <div class="strip">${days.join('')}</div>
       <div class="stats">
+        <div><b>${weekDays}/${WEEKLY_GOAL}</b><span>this week</span></div>
         <div><b>${w14}</b><span>workouts</span></div>
         <div><b>${k14}</b><span>walks</span></div>
-        <div><b>${total}</b><span>total workouts</span></div>
       </div>
     </div>
     <p class="note">📋 ${esc(PLAN_NOTE)}</p>

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0] – 2026-12-06
+New plan from the physio – now 3 times a week:
+- Home screen shows workouts this week (goal 3) instead of the every-other-day plan.
+- New: Mountain climber (after the plank).
+- New: Side plank on elbow (3 × 10 hip lifts each side).
+- New: Upper-body rotation on all fours (warm-up).
+- New: Standing rotation with straight arms in the cable machine.
+- Biceps curl now 12 kg.
+- Removed: Diagonal lift on ball.
+
 ## [1.2.1] – 2026-11-24
 - Previous and Skip now ask for confirmation, with a big Cancel button, so a stray tap doesn't change exercise.
 - More space between the main buttons and the Previous/Skip bar.

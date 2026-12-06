@@ -9,7 +9,8 @@
 //
 // perSide: the set is done once for each side (left, then right).
 
-export const PLAN_NOTE = 'Train every other day. On rest days, take short walks.';
+export const PLAN_NOTE = 'Train 3 times a week.';
+export const WEEKLY_GOAL = 3;
 
 const SHEET = [
   {
@@ -100,19 +101,6 @@ const SHEET = [
     tip: 'Keep your lower back pressed to the floor. Count each side as one rep.',
   },
   {
-    id: 'diagonal-lift-ball',
-    name: 'Diagonal lift on ball',
-    area: 'Back',
-    type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default
-    steps: [
-      'Lie on your stomach over the ball.',
-      'Lift one arm and the opposite leg until they are in line with your body.',
-      'Then lift the other arm and leg.',
-    ],
-    tip: 'Count one rep per side lifted.',
-  },
-  {
     id: 'bridge-leg-curl-ball',
     name: 'Glute bridge and leg curl on ball',
     area: 'Back',
@@ -158,7 +146,7 @@ const SHEET = [
     name: 'Standing biceps curl with dumbbells',
     area: 'Arms',
     type: 'reps',
-    weight: '10 kg',
+    weight: '12 kg',
     sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default
     steps: [
       'Stand with the dumbbells hanging down at your sides.',
@@ -183,6 +171,7 @@ const SHEET = [
   {
     id: 'plank',
     name: 'Plank on elbows and toes',
+    // sheet no. 12: "Plank on elbows and toes + mountain climber"
     area: 'Core',
     type: 'time',
     sets: 2, duration: 30, rest: 30,
@@ -205,6 +194,49 @@ const SHEET = [
       'Get into the plank on elbows and toes.',
       'Tilt your pelvis slowly from side to side.',
       'Do 5 to each side.',
+    ],
+  },
+  {
+    id: 'mountain-climber',
+    sameSheetNo: true, // third part of sheet no. 12
+    name: 'Mountain climber',
+    area: 'Core',
+    type: 'reps',
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    steps: [
+      'Start in a high plank on your hands, hands under your shoulders.',
+      'Make a "flat stomach" and keep your back in a neutral position.',
+      'Pull one knee toward your chest, then switch legs.',
+      'Keep a steady, controlled pace without letting your hips bounce.',
+    ],
+    tip: 'Not described on the sheet – this is the standard version. Count each leg as one rep.',
+  },
+  {
+    id: 'side-plank',
+    name: 'Side plank on elbow',
+    area: 'Core',
+    type: 'reps',
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30,
+    perSide: true,
+    steps: [
+      'Lie on your side and support yourself on one elbow.',
+      'Lift your hip off the floor and find a neutral position in your back and pelvis.',
+      'Lower slowly and lift again.',
+    ],
+    tip: 'The sheet says 3 sets of 10 – done here as 10 hip lifts on each side.',
+  },
+  {
+    id: 'quadruped-rotation',
+    name: 'Upper-body rotation on all fours',
+    area: 'Mobility',
+    type: 'reps',
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    perSide: true,
+    steps: [
+      'Get down on all fours.',
+      'Take the active arm out to the side and up.',
+      'Rotate your upper body and follow the movement of the arm.',
+      'Repeat to the other side.',
     ],
   },
   {
@@ -251,6 +283,21 @@ const SHEET = [
     tip: 'Do one side, then turn around and do the other side.',
   },
   {
+    id: 'cable-rotation',
+    name: 'Standing rotation with straight arms (cable)',
+    area: 'Core',
+    type: 'reps',
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    perSide: true,
+    steps: [
+      'Hold the handle at belly-button height with straight arms.',
+      'Stand with your upper body rotated toward the machine.',
+      'Turn your upper body and swing your arms across to the other side.',
+      'Return slowly and repeat.',
+    ],
+    tip: 'Do one side, then turn around and do the other. A band anchored at the same height also works.',
+  },
+  {
     id: 'hamstring-stretch',
     sideWord: 'leg',
     name: 'Lying hamstring stretch',
@@ -272,19 +319,22 @@ const SHEET = [
 // position and equipment to a minimum. `sheetNo` is the number on the physio's sheet.
 const ORDER = [
   'cat-cow',                 // warm-up: mobility on all fours
+  'quadruped-rotation',      // warm-up: rotation on all fours
   'seated-pelvic-tilt-ball', // warm-up: mobility sitting on the ball
   'squat',                   // standing – kettlebell
   'calf-raise',              // step + weight
   'band-side-steps',         // band
   'band-row',                // band on the wall bars
-  'pallof-press',            // band, standing side-on
+  'pallof-press',            // band / cable, standing side-on
+  'cable-rotation',          // cable machine
   'pull-up',                 // bar
   'biceps-curl',             // dumbbells
   'dips',                    // dip bars / bench
   'pushup',                  // floor
   'plank',                   // floor
   'plank-pelvis-tilt',       // floor, straight after the plank
-  'diagonal-lift-ball',      // lying on the ball
+  'mountain-climber',        // floor, plank position
+  'side-plank',              // floor, on your side
   'bridge-leg-curl-ball',    // lying on your back, legs on the ball
   'dead-bug',                // lying on your back
   'pelvic-tilt-situp',       // lying on your back
