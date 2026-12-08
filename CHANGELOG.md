@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.3.1] – 2026-12-08
+- New order: the heavy exercises (pull-up, dips, push-up, kettlebell squat, biceps curl, calf raise) now come right after the warm-up, while you're fresh. Band/cable work follows, then core on the floor, then the stretch.
+
 ## [1.3.0] – 2026-12-06
 New plan from the physio – now 3 times a week:
 - Home screen shows workouts this week (goal 3) instead of the every-other-day plan.

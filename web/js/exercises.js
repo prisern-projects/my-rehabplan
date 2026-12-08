@@ -314,31 +314,36 @@ const SHEET = [
   },
 ];
 
-// Workout order: warm up the back first, then everything standing, then the
-// floor/ball exercises, and finish with the stretch. This keeps changes of
-// position and equipment to a minimum. `sheetNo` is the number on the physio's sheet.
+// Workout order: a short warm-up, then the heavy strength exercises while you
+// are fresh, then the lighter band/cable work, then core on the floor, and
+// finish with the stretch. `sheetNo` is the number on the physio's sheet.
 const ORDER = [
-  'cat-cow',                 // warm-up: mobility on all fours
-  'quadruped-rotation',      // warm-up: rotation on all fours
-  'seated-pelvic-tilt-ball', // warm-up: mobility sitting on the ball
-  'squat',                   // standing – kettlebell
+  // warm-up
+  'cat-cow',                 // mobility on all fours
+  'quadruped-rotation',      // rotation on all fours
+  'seated-pelvic-tilt-ball', // mobility sitting on the ball
+  // heavy strength – while you're fresh
+  'pull-up',
+  'dips',
+  'pushup',
+  'squat',                   // 10 kg kettlebell
+  'biceps-curl',             // 12 kg
   'calf-raise',              // step + weight
-  'band-side-steps',         // band
-  'band-row',                // band on the wall bars
-  'pallof-press',            // band / cable, standing side-on
-  'cable-rotation',          // cable machine
-  'pull-up',                 // bar
-  'biceps-curl',             // dumbbells
-  'dips',                    // dip bars / bench
-  'pushup',                  // floor
-  'plank',                   // floor
-  'plank-pelvis-tilt',       // floor, straight after the plank
-  'mountain-climber',        // floor, plank position
-  'side-plank',              // floor, on your side
-  'bridge-leg-curl-ball',    // lying on your back, legs on the ball
-  'dead-bug',                // lying on your back
-  'pelvic-tilt-situp',       // lying on your back
-  'hamstring-stretch',       // cool-down stretch
+  // lighter band / cable work
+  'band-row',
+  'band-side-steps',
+  'pallof-press',
+  'cable-rotation',
+  // core on the floor
+  'plank',
+  'plank-pelvis-tilt',
+  'mountain-climber',
+  'side-plank',
+  'bridge-leg-curl-ball',
+  'dead-bug',
+  'pelvic-tilt-situp',
+  // cool-down
+  'hamstring-stretch',
 ];
 
 // Number each exercise as on the sheet (an entry marked sameSheetNo shares the previous number).

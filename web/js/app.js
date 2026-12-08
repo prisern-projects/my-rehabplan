@@ -439,7 +439,7 @@ function viewPlan() {
     </a>`).join('');
   return `<header class="top"><h1>Plan</h1></header>
   <main class="page">
-    <p class="muted small">From Aktiv Fysioterapi Nittedal – "Back rehabilitation". Ordered as: warm-up → standing → floor &amp; ball → stretch. Tap an exercise to see how to do it or change sets, reps and timers.</p>
+    <p class="muted small">From Aktiv Fysioterapi Nittedal – "Back rehabilitation". Ordered as: warm-up → heavy strength → band &amp; cable → core on the floor → stretch. Tap an exercise to see how to do it or change sets, reps and timers.</p>
     <div class="card list">${rows}</div>
   </main>
   ${nav('/plan')}`;
