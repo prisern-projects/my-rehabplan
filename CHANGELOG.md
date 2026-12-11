@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0] – 2026-12-11
+- Hele appen er nå på norsk: menyer, knapper, øvelsesnavn, beskrivelser og tips.
+- Øvelsesnavnene følger fysioterapeutens ark.
+- Stemmen snakker norsk («Hold», «Slapp av», «Bytt til høyre bein», «Hvil. Neste: …»).
+- Datoer vises på norsk.
+- Appen heter nå «Ryggtrening».
+
 ## [1.3.1] – 2026-12-08
 - New order: the heavy exercises (pull-up, dips, push-up, kettlebell squat, biceps curl, calf raise) now come right after the warm-up, while you're fresh. Band/cable work follows, then core on the floor, then the stretch.
 

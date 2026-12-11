@@ -21,7 +21,7 @@ const fmtClock = (sec) => {
   return `${m}:${String(s).padStart(2, '0')}`;
 };
 const fmtMin = (sec) => `${Math.max(1, Math.round(sec / 60))} min`;
-const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' });
 
 function toast(msg) {
   $toast.textContent = msg;
@@ -98,8 +98,8 @@ const runner = {
       this.next(this.endAt);
     } else updateTimerUI();
   },
-  pause() { if (!this.running || this.paused) return; this.paused = true; this.left = (this.endAt - Date.now()) / 1000; fx.say('Paused'); renderWorkoutControls(); },
-  resume() { if (!this.running || !this.paused) return; this.paused = false; this.endAt = Date.now() + this.left * 1000; this.lastWhole = Math.ceil(this.left); fx.say('Go'); renderWorkoutControls(); },
+  pause() { if (!this.running || this.paused) return; this.paused = true; this.left = (this.endAt - Date.now()) / 1000; fx.say('Pause'); renderWorkoutControls(); },
+  resume() { if (!this.running || !this.paused) return; this.paused = false; this.endAt = Date.now() + this.left * 1000; this.lastWhole = Math.ceil(this.left); fx.say('Fortsett'); renderWorkoutControls(); },
   add(sec) { if (!this.running) return; this.endAt += sec * 1000; this.left += sec; this.seg.secs += sec; updateTimerUI(); },
   stop() { clearInterval(this.id); this.id = null; this.running = false; this.paused = false; },
 };
@@ -113,16 +113,22 @@ function persist() { store.current = S; }
 function sessionList() { const all = plan(); return S.ids.map((id) => all.find((e) => e.id === id)).filter(Boolean); }
 function curEx() { return sessionList()[S.idx]; }
 function exLog(ex) { return (S.log[ex.id] ||= { sets: [], skipped: false }); }
-function sideName(ex, side) { return side ? `${cap(side)} ${ex.sideWord || 'side'}` : ''; }
+const SIDE_NAMES = {
+  side: { left: 'Venstre side', right: 'Høyre side' },
+  leg: { left: 'Venstre bein', right: 'Høyre bein' },
+  direction: { left: 'Mot venstre', right: 'Mot høyre' },
+};
+function sideName(ex, side) { return side ? (SIDE_NAMES[ex.sideWord] || SIDE_NAMES.side)[side] : ''; }
+function switchCue(ex, side) { return ex.sideWord === 'direction' ? 'Bytt retning' : `Bytt til ${sideName(ex, side).toLowerCase()}`; }
 
 function startWorkout() {
   unlockAudio();
   const list = activePlan();
-  if (!list.length) { toast('No exercises enabled – check the Plan tab'); return; }
+  if (!list.length) { toast('Ingen øvelser er slått på – sjekk Plan-fanen'); return; }
   S = { id: uid(), startedAt: Date.now(), elapsed: 0, ids: list.map((e) => e.id), idx: 0, set: 1, side: null, reps: 0, phase: 'work', log: {} };
   resetSetState(list[0]);
   persist();
-  fx.say(`Let's go. ${list[0].name}`);
+  fx.say(`Da kjører vi. ${list[0].name}`);
   go('/workout');
 }
 
@@ -149,7 +155,7 @@ function completeSet(entry) {
     S.set++;
     resetSetState(ex);
     if (store.settings.restTimer && ex.rest > 0) startRest(ex.rest);
-    else { S.phase = 'work'; fx.say(`Set ${S.set}`); persist(); renderWorkout(); }
+    else { S.phase = 'work'; fx.say(`Sett ${S.set}`); persist(); renderWorkout(); }
   } else {
     fx.done();
     nextExercise(true);
@@ -161,11 +167,11 @@ function startRest(secs, betweenExercises = false) {
   S.restNext = betweenExercises ? 'exercise' : 'set';
   persist();
   renderWorkout();
-  runner.start([{ kind: 'rest', secs, label: 'Rest', cue: betweenExercises ? `Rest. Next: ${curEx().name}` : 'Rest' }], () => {
+  runner.start([{ kind: 'rest', secs, label: 'Hvil', cue: betweenExercises ? `Hvil. Neste: ${curEx().name}` : 'Hvil' }], () => {
     S.phase = 'work';
     persist();
     fx.start();
-    if (curEx().type === 'reps') fx.say(betweenExercises ? `Start ${curEx().name}` : `Set ${S.set}`);
+    if (curEx().type === 'reps') fx.say(betweenExercises ? `Nå: ${curEx().name}` : `Sett ${S.set}`);
     renderWorkout();
   });
 }
@@ -180,7 +186,7 @@ function nextExercise(afterFinish = false) {
     S.idx = list.length - 1;
     S.phase = 'summary';
     persist();
-    fx.say('Workout complete. Well done!');
+    fx.say('Økta er ferdig. Bra jobba!');
     renderWorkout();
     return;
   }
@@ -190,7 +196,7 @@ function nextExercise(afterFinish = false) {
   const rest = Number(store.settings.exerciseRest) || 0;
   if (afterFinish && rest > 0) { startRest(rest, true); return; }
   persist();
-  fx.say(`Next: ${ex.name}`);
+  fx.say(`Neste: ${ex.name}`);
   renderWorkout();
 }
 
@@ -217,7 +223,7 @@ function countdownCue(seg, whole) {
   if (!seg || whole <= 0 || whole >= seg.secs) return;
   if (seg.kind === 'hold' || seg.kind === 'relax') { if (whole <= 9) fx.count(whole); return; }
   if (seg.kind === 'ready') { if (whole <= 3) fx.tick(); return; }
-  if (whole === 10 && seg.secs >= 20) { fx.say('10 seconds'); return; }
+  if (whole === 10 && seg.secs >= 20) { fx.say('10 sekunder'); return; }
   if (whole <= 3) fx.count(whole);
 }
 
@@ -228,15 +234,15 @@ function setSegments(ex) {
   sides.forEach((side, si) => {
     const sn = sideName(ex, side);
     const r = si === 0 ? ready : Math.max(ready, 5);
-    const first = S.set === 1 ? ex.name : `Set ${S.set}`;
-    if (r) segs.push({ kind: 'ready', secs: r, label: si === 0 ? 'Get ready' : 'Switch', sub: sn, side, cue: si === 0 ? `${first}. ${sn || 'Get ready'}` : `Switch to ${sn.toLowerCase()}` });
+    const first = S.set === 1 ? ex.name : `Sett ${S.set}`;
+    if (r) segs.push({ kind: 'ready', secs: r, label: si === 0 ? 'Gjør deg klar' : 'Bytt', sub: sn, side, cue: si === 0 ? `${first}. ${sn || 'Gjør deg klar'}` : switchCue(ex, side) });
     if (ex.type === 'time') {
       segs.push({ kind: 'work', secs: ex.duration, label: 'Hold', sub: sn, side, cue: '' });
     } else {
       const reps = ex.repsMax || ex.repsMin;
       for (let i = 1; i <= reps; i++) {
-        segs.push({ kind: 'hold', secs: ex.hold, label: 'Hold', sub: sn, side, rep: i, reps, cue: i === reps && reps > 1 ? 'Last one. Hold' : 'Hold' });
-        if (i < reps) segs.push({ kind: 'relax', secs: ex.relax, label: 'Relax', sub: sn, side, rep: i, reps, cue: 'Relax' });
+        segs.push({ kind: 'hold', secs: ex.hold, label: 'Hold', sub: sn, side, rep: i, reps, cue: i === reps && reps > 1 ? 'Siste. Hold' : 'Hold' });
+        if (i < reps) segs.push({ kind: 'relax', secs: ex.relax, label: 'Slapp av', sub: sn, side, rep: i, reps, cue: 'Slapp av' });
       }
     }
   });
@@ -278,7 +284,7 @@ function repDone() {
     S.side = 'right';
     prefillReps(ex);
     fx.start();
-    fx.say(`Switch to ${sideName(ex, 'right').toLowerCase()}`);
+    fx.say(switchCue(ex, 'right'));
     persist();
     renderWorkout();
     return;
@@ -302,7 +308,7 @@ function finishWorkout(pain, note) {
   S = null;
   store.current = null;
   keepAwake(false);
-  toast('Workout saved 💪');
+  toast('Økta er lagret 💪');
   go('/');
 }
 
@@ -328,10 +334,10 @@ setInterval(() => {
 function nav(active) {
   const item = (r, icon, label) => `<a href="#${r}" class="${active === r ? 'on' : ''}"><span class="ico">${icon}</span>${label}</a>`;
   return `<nav class="tabbar">
-    ${item('/', iconHome, 'Today')}
+    ${item('/', iconHome, 'I dag')}
     ${item('/plan', iconList, 'Plan')}
-    ${item('/history', iconCal, 'History')}
-    ${item('/settings', iconGear, 'Settings')}
+    ${item('/history', iconCal, 'Historikk')}
+    ${item('/settings', iconGear, 'Innstillinger')}
   </nav>`;
 }
 
@@ -359,36 +365,36 @@ function viewHome() {
   if (status === 'inprogress') {
     const ex = curEx();
     card = `<div class="card hero">
-      <div class="eyebrow">Workout in progress</div>
+      <div class="eyebrow">Økt pågår</div>
       <h2>${esc(ex ? ex.name : '')}</h2>
-      <p class="muted">Exercise ${S.idx + 1} of ${S.ids.length} · ${fmtClock(S.elapsed)} elapsed</p>
-      <button class="btn primary big" data-act="resume">Resume workout</button>
-      <button class="btn ghost" data-act="discard-confirm">Discard</button>
+      <p class="muted">Øvelse ${S.idx + 1} av ${S.ids.length} · ${fmtClock(S.elapsed)} brukt</p>
+      <button class="btn primary big" data-act="resume">Fortsett økta</button>
+      <button class="btn ghost" data-act="discard-confirm">Forkast</button>
     </div>`;
   } else if (status === 'done') {
     card = `<div class="card hero done">
-      <div class="eyebrow">Today</div>
-      <h2>Done for today ✓</h2>
-      <p class="muted">Great work. The plan is ${WEEKLY_GOAL} workouts a week.</p>
-      <button class="btn primary big" data-act="start">Start another workout</button>
-      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Log a walk</button>'}
+      <div class="eyebrow">I dag</div>
+      <h2>Ferdig for i dag ✓</h2>
+      <p class="muted">Bra jobba! Planen er ${WEEKLY_GOAL} økter i uka.</p>
+      <button class="btn primary big" data-act="start">Start en ny økt</button>
+      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Registrer en gåtur</button>'}
     </div>`;
   } else if (status === 'rest') {
     card = `<div class="card hero rest">
-      <div class="eyebrow">Rest day</div>
-      <h2>Recovery day 🌿</h2>
-      <p class="muted">You trained yesterday. The plan is ${WEEKLY_GOAL} times a week, but you can train whenever you like.</p>
-      ${walkedToday ? '<p class="ok">✓ Walk logged today</p>' : ''}
-      <button class="btn primary big" data-act="start">Start workout</button>
-      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Log a walk</button>'}
+      <div class="eyebrow">Hviledag</div>
+      <h2>Restitusjonsdag 🌿</h2>
+      <p class="muted">Du trente i går. Planen er ${WEEKLY_GOAL} ganger i uka, men du kan trene når du vil.</p>
+      ${walkedToday ? '<p class="ok">✓ Gåtur registrert i dag</p>' : ''}
+      <button class="btn primary big" data-act="start">Start økta</button>
+      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Registrer en gåtur</button>'}
     </div>`;
   } else {
     card = `<div class="card hero train">
-      <div class="eyebrow">Training day</div>
-      <h2>Back rehab workout</h2>
-      <p class="muted">${list.length} exercises · about ${fmtMin(estimateSec(list))}</p>
-      <button class="btn primary big" data-act="start">Start workout</button>
-      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Log a walk instead</button>'}
+      <div class="eyebrow">Treningsdag</div>
+      <h2>Ryggtrening</h2>
+      <p class="muted">${list.length} øvelser · ca. ${fmtMin(estimateSec(list))}</p>
+      <button class="btn primary big" data-act="start">Start økta</button>
+      ${walkedToday ? '' : '<button class="btn ghost" data-act="walk">Registrer en gåtur i stedet</button>'}
     </div>`;
   }
 
@@ -399,7 +405,7 @@ function viewHome() {
     const k = dayKey(d);
     const w = store.history.some((h) => h.type === 'workout' && h.date === k);
     const wk = store.history.some((h) => h.type === 'walk' && h.date === k);
-    days.push(`<div class="day ${k === today ? 'today' : ''}"><span class="dn">${d.toLocaleDateString('en-GB', { weekday: 'narrow' })}</span><span class="dot ${w ? 'w' : wk ? 'k' : ''}"></span></div>`);
+    days.push(`<div class="day ${k === today ? 'today' : ''}"><span class="dn">${d.toLocaleDateString('nb-NO', { weekday: 'narrow' })}</span><span class="dot ${w ? 'w' : wk ? 'k' : ''}"></span></div>`);
   }
   const since = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
   const w14 = store.history.filter((h) => h.type === 'workout' && h.date > since(14)).length;
@@ -407,16 +413,16 @@ function viewHome() {
   const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   const weekDays = new Set(store.history.filter((h) => h.type === 'workout' && h.date >= dayKey(monday)).map((h) => h.date)).size;
 
-  return `<header class="top"><div><div class="date">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Back Rehab</h1></div></header>
+  return `<header class="top"><div><div class="date">${cap(new Date().toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }))}</div><h1>Ryggtrening</h1></div></header>
   <main class="page">
     ${card}
     <div class="card">
-      <div class="row between"><h3>Last 14 days</h3><span class="legend"><span class="dot w"></span>workout <span class="dot k"></span>walk</span></div>
+      <div class="row between"><h3>Siste 14 dager</h3><span class="legend"><span class="dot w"></span>økt <span class="dot k"></span>gåtur</span></div>
       <div class="strip">${days.join('')}</div>
       <div class="stats">
-        <div><b>${weekDays}/${WEEKLY_GOAL}</b><span>this week</span></div>
-        <div><b>${w14}</b><span>workouts</span></div>
-        <div><b>${k14}</b><span>walks</span></div>
+        <div><b>${weekDays}/${WEEKLY_GOAL}</b><span>denne uka</span></div>
+        <div><b>${w14}</b><span>økter</span></div>
+        <div><b>${k14}</b><span>gåturer</span></div>
       </div>
     </div>
     <p class="note">📋 ${esc(PLAN_NOTE)}</p>
@@ -425,7 +431,7 @@ function viewHome() {
 }
 
 function exThumb(ex) {
-  const map = { Legs: '🦵', Balance: '🧍', 'Upper back': '🚣', Core: '🔥', Mobility: '🐈', Stretch: '🧘', Back: '🏐', Hips: '↔️', Arms: '💪', 'Upper body': '💪' };
+  const map = { Bein: '🦵', Balanse: '🧍', 'Øvre rygg': '🚣', Kjerne: '🔥', Mobilitet: '🐈', Tøyning: '🧘', Rygg: '🏐', Hofter: '↔️', Armer: '💪', Overkropp: '💪' };
   return `<span class="thumb">${map[ex.area] || '•'}</span>`;
 }
 
@@ -434,12 +440,12 @@ function viewPlan() {
     <a class="ex-row ${ex.enabled ? '' : 'off'}" href="#/plan/${ex.id}">
       <span class="num">${i + 1}</span>
       ${exThumb(ex)}
-      <span class="grow"><b>${esc(ex.name)}</b><small>${esc(targetText(ex))}${ex.weight ? ' · ' + esc(ex.weight) : ''}${ex.enabled ? '' : ' · skipped'}</small></span>
+      <span class="grow"><b>${esc(ex.name)}</b><small>${esc(targetText(ex))}${ex.weight ? ' · ' + esc(ex.weight) : ''}${ex.enabled ? '' : ' · hoppes over'}</small></span>
       <span class="chev">›</span>
     </a>`).join('');
   return `<header class="top"><h1>Plan</h1></header>
   <main class="page">
-    <p class="muted small">From Aktiv Fysioterapi Nittedal – "Back rehabilitation". Ordered as: warm-up → heavy strength → band &amp; cable → core on the floor → stretch. Tap an exercise to see how to do it or change sets, reps and timers.</p>
+    <p class="muted small">Fra Aktiv Fysioterapi Nittedal – «Opptrening rygg». Rekkefølge: oppvarming → tung styrke → strikk og kabel → kjerne på gulvet → tøyning. Trykk på en øvelse for å se hvordan den gjøres, eller endre sett, repetisjoner og tider.</p>
     <div class="card list">${rows}</div>
   </main>
   ${nav('/plan')}`;
@@ -458,35 +464,35 @@ function viewExercise(id) {
   const ex = plan().find((e) => e.id === id);
   if (!ex) return viewPlan();
   const edited = Object.keys(store.override(id)).length > 0;
-  let fields = numField('Sets', 'sets', ex.sets, 1, 10);
-  if (ex.type === 'time') fields += numField('Duration', 'duration', ex.duration, 5, 300, 5, 's');
+  let fields = numField('Sett', 'sets', ex.sets, 1, 10);
+  if (ex.type === 'time') fields += numField('Varighet', 'duration', ex.duration, 5, 300, 5, 'sek');
   else {
-    fields += numField(ex.type === 'hold' ? 'Reps' : 'Reps (min)', 'repsMin', ex.repsMin, 1, 50);
-    if (ex.type === 'reps') fields += numField('Reps (max)', 'repsMax', ex.repsMax, 1, 50);
+    fields += numField(ex.type === 'hold' ? 'Repetisjoner' : 'Repetisjoner (min)', 'repsMin', ex.repsMin, 1, 50);
+    if (ex.type === 'reps') fields += numField('Repetisjoner (maks)', 'repsMax', ex.repsMax, 1, 50);
   }
   if (ex.type === 'hold') {
-    fields += numField('Hold', 'hold', ex.hold, 1, 60, 1, 's');
-    fields += numField('Relax', 'relax', ex.relax, 1, 60, 1, 's');
+    fields += numField('Hold', 'hold', ex.hold, 1, 60, 1, 'sek');
+    fields += numField('Slapp av', 'relax', ex.relax, 1, 60, 1, 'sek');
   }
-  fields += numField('Rest between sets', 'rest', ex.rest, 0, 300, 5, 's');
+  fields += numField('Pause mellom sett', 'rest', ex.rest, 0, 300, 5, 'sek');
 
   return `<header class="top"><a class="back" href="#/plan">‹ Plan</a></header>
   <main class="page">
     <div class="eyebrow">${esc(ex.area)}</div>
     <h1 class="title">${esc(ex.name)}</h1>
     <p class="target">${esc(targetText(ex))}${ex.weight ? ' · ' + esc(ex.weight) : ''}</p>
-    <p class="muted small">No. ${ex.sheetNo} on the physio's sheet</p>
+    <p class="muted small">Nr. ${ex.sheetNo} på fysioterapeutens ark</p>
     <div class="card">
-      <h3>How to do it</h3>
+      <h3>Slik gjør du det</h3>
       <ol class="steps">${ex.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
       ${ex.tip ? `<p class="tip">💡 ${esc(ex.tip)}</p>` : ''}
     </div>
     <div class="card" data-ex="${ex.id}">
-      <h3>Your settings</h3>
+      <h3>Dine innstillinger</h3>
       ${fields}
-      <label class="field"><span>Weight / note</span><input type="text" data-field="weight" value="${esc(ex.weight || '')}" placeholder="e.g. 2 × 4 kg"></label>
-      <label class="field toggle"><span>Include in workout</span><input type="checkbox" data-field="enabled" ${ex.enabled ? 'checked' : ''}><i></i></label>
-      ${edited ? '<button class="btn ghost" data-act="reset-ex">Reset to physio\'s plan</button>' : ''}
+      <label class="field"><span>Vekt / notat</span><input type="text" data-field="weight" value="${esc(ex.weight || '')}" placeholder="f.eks. 2 × 4 kg"></label>
+      <label class="field toggle"><span>Ta med i økta</span><input type="checkbox" data-field="enabled" ${ex.enabled ? 'checked' : ''}><i></i></label>
+      ${edited ? '<button class="btn ghost" data-act="reset-ex">Tilbakestill til fysioterapeutens plan</button>' : ''}
     </div>
   </main>
   ${nav('/plan')}`;
@@ -495,25 +501,25 @@ function viewExercise(id) {
 function viewHistory() {
   const h = store.history;
   if (!h.length) {
-    return `<header class="top"><h1>History</h1></header><main class="page"><div class="card empty"><p>No workouts yet.</p><p class="muted">Finished workouts and walks show up here.</p></div></main>${nav('/history')}`;
+    return `<header class="top"><h1>Historikk</h1></header><main class="page"><div class="card empty"><p>Ingen økter ennå.</p><p class="muted">Fullførte økter og gåturer vises her.</p></div></main>${nav('/history')}`;
   }
   const items = h.map((e) => {
     if (e.type === 'walk') {
-      return `<div class="hist walk"><div class="hd"><span>🚶 Walk</span><span class="muted">${fmtDate(e.date)}</span></div>
+      return `<div class="hist walk"><div class="hd"><span>🚶 Gåtur</span><span class="muted">${fmtDate(e.date)}</span></div>
         <div class="bd">${e.minutes} min${e.note ? ' · ' + esc(e.note) : ''}</div>
-        <button class="del" data-act="del-hist" data-id="${e.id}" aria-label="Delete">✕</button></div>`;
+        <button class="del" data-act="del-hist" data-id="${e.id}" aria-label="Slett">✕</button></div>`;
     }
     const done = e.exercises.filter((x) => !x.skipped).length;
     const skipped = e.exercises.filter((x) => x.skipped).map((x) => x.name);
-    return `<div class="hist"><div class="hd"><span>💪 Workout</span><span class="muted">${fmtDate(e.date)}</span></div>
-      <div class="bd">${done}/${e.exercises.length} exercises · ${fmtMin(e.durationSec)}${e.pain != null ? ` · back: <b class="pain p${Math.min(10, e.pain)}">${e.pain}/10</b>` : ''}</div>
-      ${skipped.length ? `<div class="muted small">Skipped: ${skipped.length > 3 ? skipped.length + ' exercises' : esc(skipped.join(', '))}</div>` : ''}
+    return `<div class="hist"><div class="hd"><span>💪 Økt</span><span class="muted">${fmtDate(e.date)}</span></div>
+      <div class="bd">${done}/${e.exercises.length} øvelser · ${fmtMin(e.durationSec)}${e.pain != null ? ` · rygg: <b class="pain p${Math.min(10, e.pain)}">${e.pain}/10</b>` : ''}</div>
+      ${skipped.length ? `<div class="muted small">Hoppet over: ${skipped.length > 3 ? skipped.length + ' øvelser' : esc(skipped.join(', '))}</div>` : ''}
       ${e.note ? `<div class="small">“${esc(e.note)}”</div>` : ''}
-      <button class="del" data-act="del-hist" data-id="${e.id}" aria-label="Delete">✕</button></div>`;
+      <button class="del" data-act="del-hist" data-id="${e.id}" aria-label="Slett">✕</button></div>`;
   }).join('');
   const pains = h.filter((e) => e.type === 'workout' && e.pain != null).slice(0, 12).reverse();
-  const chart = pains.length >= 2 ? `<div class="card"><h3>Back feeling after workouts</h3><div class="bars">${pains.map((p) => `<div class="bar" title="${fmtDate(p.date)}: ${p.pain}/10"><i style="height:${Math.max(4, p.pain * 10)}%" class="p${p.pain}"></i><span>${new Date(p.date + 'T12:00').getDate()}</span></div>`).join('')}</div><p class="muted small">0 = no pain, 10 = worst. Lower is better.</p></div>` : '';
-  return `<header class="top"><h1>History</h1></header><main class="page">${chart}<div class="card list">${items}</div></main>${nav('/history')}`;
+  const chart = pains.length >= 2 ? `<div class="card"><h3>Slik kjentes ryggen etter øktene</h3><div class="bars">${pains.map((p) => `<div class="bar" title="${fmtDate(p.date)}: ${p.pain}/10"><i style="height:${Math.max(4, p.pain * 10)}%" class="p${p.pain}"></i><span>${new Date(p.date + 'T12:00').getDate()}</span></div>`).join('')}</div><p class="muted small">0 = ingen smerte, 10 = verst. Lavere er bedre.</p></div>` : '';
+  return `<header class="top"><h1>Historikk</h1></header><main class="page">${chart}<div class="card list">${items}</div></main>${nav('/history')}`;
 }
 
 function toggle(label, key, desc = '') {
@@ -522,37 +528,37 @@ function toggle(label, key, desc = '') {
 
 function viewSettings() {
   const st = store.settings;
-  return `<header class="top"><h1>Settings</h1></header>
+  return `<header class="top"><h1>Innstillinger</h1></header>
   <main class="page">
     <div class="card">
-      <h3>Workout</h3>
-      ${toggle('Sound', 'sound', 'Beeps for countdowns and timers')}
-      ${toggle('Vibration', 'vibrate')}
-      ${toggle('Voice cues', 'voice', '“Hold”, “Relax”, “Switch to right leg”…')}
-      ${toggle('Keep screen on', 'keepAwake', 'During workouts')}
-      ${toggle('Rest timer between sets', 'restTimer', 'Length is set per exercise (default 30 s)')}
-      <label class="field"><span>Rest after each exercise</span>
-        <span class="seg">${[0, 15, 30, 45, 60].map((n) => `<button data-act="ex-rest" data-n="${n}" class="${st.exerciseRest === n ? 'on' : ''}">${n ? n + 's' : 'Off'}</button>`).join('')}</span></label>
-      <label class="field"><span>Get-ready countdown</span>
-        <span class="seg">${[0, 3, 5, 10].map((n) => `<button data-act="ready" data-n="${n}" class="${st.getReady === n ? 'on' : ''}">${n ? n + 's' : 'Off'}</button>`).join('')}</span></label>
-      <button class="btn secondary" data-act="test-sound">Test sound &amp; voice</button>
+      <h3>Økt</h3>
+      ${toggle('Lyd', 'sound', 'Pip ved nedtelling og tidtaker')}
+      ${toggle('Vibrasjon', 'vibrate')}
+      ${toggle('Stemme', 'voice', '«Hold», «Slapp av», «Bytt til høyre bein» …')}
+      ${toggle('Hold skjermen på', 'keepAwake', 'Under økta')}
+      ${toggle('Pausetidtaker mellom sett', 'restTimer', 'Lengden settes per øvelse (standard 30 sek)')}
+      <label class="field"><span>Pause etter hver øvelse</span>
+        <span class="seg">${[0, 15, 30, 45, 60].map((n) => `<button data-act="ex-rest" data-n="${n}" class="${st.exerciseRest === n ? 'on' : ''}">${n ? n + 's' : 'Av'}</button>`).join('')}</span></label>
+      <label class="field"><span>Nedtelling før start</span>
+        <span class="seg">${[0, 3, 5, 10].map((n) => `<button data-act="ready" data-n="${n}" class="${st.getReady === n ? 'on' : ''}">${n ? n + 's' : 'Av'}</button>`).join('')}</span></label>
+      <button class="btn secondary" data-act="test-sound">Test lyd og stemme</button>
     </div>
     <div class="card">
-      <h3>App version</h3>
-      <p class="muted small">Version <b id="ver">${esc(appVersion() || '…')}</b>. The app checks for new versions automatically each time you open it.</p>
-      <button class="btn secondary" data-act="check-update">Check for updates</button>
+      <h3>Appversjon</h3>
+      <p class="muted small">Versjon <b id="ver">${esc(appVersion() || '…')}</b>. Appen ser automatisk etter nye versjoner hver gang du åpner den.</p>
+      <button class="btn secondary" data-act="check-update">Se etter oppdateringer</button>
     </div>
     <div class="card">
-      <h3>Backup</h3>
-      <p class="muted small">Your history is stored only on this phone. Export saves a backup file to your Downloads folder.</p>
-      <div class="row gap"><button class="btn secondary" data-act="export">Export</button>
-      <label class="btn secondary file">Import<input type="file" accept="application/json,.json" id="import-file"></label></div>
+      <h3>Sikkerhetskopi</h3>
+      <p class="muted small">Historikken lagres bare på denne telefonen. Eksporter lagrer en sikkerhetskopi i Nedlastinger-mappen.</p>
+      <div class="row gap"><button class="btn secondary" data-act="export">Eksporter</button>
+      <label class="btn secondary file">Importer<input type="file" accept="application/json,.json" id="import-file"></label></div>
     </div>
     <div class="card">
-      <h3>Reset</h3>
-      <button class="btn danger" data-act="reset-all">Delete all data</button>
+      <h3>Nullstill</h3>
+      <button class="btn danger" data-act="reset-all">Slett alle data</button>
     </div>
-    <p class="muted small center">Plan from Aktiv Fysioterapi Nittedal AS · Stop an exercise if it causes sharp pain and talk to your physio.</p>
+    <p class="muted small center">Plan fra Aktiv Fysioterapi Nittedal AS · Stopp en øvelse hvis den gir skarp smerte, og snakk med fysioterapeuten din.</p>
   </main>
   ${nav('/settings')}`;
 }
@@ -570,8 +576,8 @@ function viewWorkout() {
 
   return `<div class="workout">
     <header class="wtop">
-      <button class="icon-btn" data-act="exit" aria-label="Close">✕</button>
-      <div class="wtitle">Exercise ${S.idx + 1} / ${list.length}</div>
+      <button class="icon-btn" data-act="exit" aria-label="Lukk">✕</button>
+      <div class="wtitle">Øvelse ${S.idx + 1} / ${list.length}</div>
       <div class="elapsed" id="elapsed">${fmtClock(S.elapsed)}</div>
     </header>
     <div class="progress"><i style="width:${pct}%"></i></div>
@@ -579,17 +585,17 @@ function viewWorkout() {
       <div class="eyebrow">${esc(ex.area)}</div>
       <h1 class="title">${esc(ex.name)}</h1>
       <p class="target">${esc(targetText(ex))}${ex.weight ? ' · ' + esc(ex.weight) : ''}</p>
-      <details class="how" ${ui.howOpen ? 'open' : ''} id="how"><summary>How to do it</summary>
+      <details class="how" ${ui.howOpen ? 'open' : ''} id="how"><summary>Slik gjør du det</summary>
         <ol class="steps">${ex.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
         ${ex.tip ? `<p class="tip">💡 ${esc(ex.tip)}</p>` : ''}
       </details>
-      <div class="setinfo"><span>${S.phase === 'rest' ? 'Next: set' : 'Set'} ${S.set} of ${ex.sets}</span><span class="dots">${dots}</span></div>
+      <div class="setinfo"><span>${S.phase === 'rest' ? 'Neste: sett' : 'Sett'} ${S.set} av ${ex.sets}</span><span class="dots">${dots}</span></div>
       <div id="controls" class="controls">${controlsHTML(ex)}</div>
     </main>
     <footer class="wfoot">
-      <button class="btn ghost sm" data-act="prev" ${S.idx === 0 ? 'disabled' : ''}>‹ Previous</button>
-      <span class="upnext">${next ? 'Up next: ' + esc(next.name) : 'Last exercise'}</span>
-      <button class="btn ghost sm" data-act="skip">Skip ›</button>
+      <button class="btn ghost sm" data-act="prev" ${S.idx === 0 ? 'disabled' : ''}>‹ Forrige</button>
+      <span class="upnext">${next ? 'Neste: ' + esc(next.name) : 'Siste øvelse'}</span>
+      <button class="btn ghost sm" data-act="skip">Hopp over ›</button>
     </footer>
   </div>`;
 }
@@ -607,12 +613,12 @@ function controlsHTML(ex) {
   if (S.phase === 'rest') {
     const s = runner.seg;
     const left = runner.running ? runner.left : ex.rest;
-    const sub = S.restNext === 'exercise' ? 'Get ready for the next exercise' : (S.side ? sideName(ex, S.side) : '');
-    return `${ring(s ? left / s.secs : 1, fmtClock(left), 'Rest', sub)}
+    const sub = S.restNext === 'exercise' ? 'Gjør deg klar til neste øvelse' : (S.side ? sideName(ex, S.side) : '');
+    return `${ring(s ? left / s.secs : 1, fmtClock(left), 'Hvil', sub)}
       <div class="row gap center">
-        <button class="btn secondary" data-act="${runner.paused ? 'timer-resume' : 'timer-pause'}">${runner.paused ? '▶ Resume' : '❚❚ Pause'}</button>
+        <button class="btn secondary" data-act="${runner.paused ? 'timer-resume' : 'timer-pause'}">${runner.paused ? '▶ Fortsett' : '❚❚ Pause'}</button>
         <button class="btn secondary" data-act="rest-add">+15 s</button>
-        <button class="btn primary" data-act="rest-skip">Skip rest</button>
+        <button class="btn primary" data-act="rest-skip">Hopp over pausen</button>
       </div>`;
   }
 
@@ -621,25 +627,25 @@ function controlsHTML(ex) {
     const hit = S.reps >= ex.repsMin;
     return `${S.side ? `<div class="side-badge">${esc(sideName(ex, S.side))}</div>` : ''}
       <div class="reps-entry ${hit ? 'hit' : ''}">
-        <button class="btn secondary round" data-act="rep-minus" aria-label="One less">−</button>
-        <label class="reps-box"><input id="reps-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="${S.reps}" aria-label="Reps done"><span>reps</span></label>
-        <button class="btn secondary round" data-act="rep-plus" aria-label="One more">+</button>
+        <button class="btn secondary round" data-act="rep-minus" aria-label="Én mindre">−</button>
+        <label class="reps-box"><input id="reps-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="${S.reps}" aria-label="Repetisjoner gjort"><span>rep.</span></label>
+        <button class="btn secondary round" data-act="rep-plus" aria-label="Én til">+</button>
       </div>
-      <p class="muted small center reps-hint">${S.fromLast ? `Filled in from last time · target ${target}` : `Target ${target} reps`}. Change the number if you did fewer or more.</p>
-      <button class="btn primary big" data-act="set-done">${ex.perSide && S.side === 'left' ? `Done → ${esc(sideName(ex, 'right'))}` : 'Set done ✓'}</button>`;
+      <p class="muted small center reps-hint">${S.fromLast ? `Fylt inn fra forrige gang · mål ${target}.` : `Mål: ${target} rep.`} Endre tallet hvis du tok færre eller flere.</p>
+      <button class="btn primary big" data-act="set-done">${ex.perSide && S.side === 'left' ? `Ferdig → ${esc(sideName(ex, 'right'))}` : 'Sett ferdig ✓'}</button>`;
   }
 
   // timed (time / hold)
   if (!runner.running) {
     const total = ex.type === 'time' ? ex.duration : ex.hold;
-    return `${ring(1, ex.type === 'time' ? fmtClock(total) : `${ex.repsMax}×`, ex.type === 'time' ? 'Hold' : `${ex.hold}s hold`, ex.perSide ? 'Left, then right' : '')}
-      <div class="row gap center"><button class="btn primary big" data-act="timer-start">▶ Start set ${S.set}</button></div>
-      <div class="row center"><button class="btn ghost sm" data-act="timer-skip-set">Mark set done without timer</button></div>`;
+    return `${ring(1, ex.type === 'time' ? fmtClock(total) : `${ex.repsMax}×`, ex.type === 'time' ? 'Hold' : `${ex.hold} sek hold`, ex.perSide ? 'Venstre, så høyre' : '')}
+      <div class="row gap center"><button class="btn primary big" data-act="timer-start">▶ Start sett ${S.set}</button></div>
+      <div class="row center"><button class="btn ghost sm" data-act="timer-skip-set">Merk settet som ferdig uten tidtaker</button></div>`;
   }
   return `${timerRingHTML()}
     <div class="row gap center">
-      <button class="btn secondary" data-act="${runner.paused ? 'timer-resume' : 'timer-pause'}">${runner.paused ? '▶ Resume' : '❚❚ Pause'}</button>
-      <button class="btn primary" data-act="timer-finish">Finish set</button>
+      <button class="btn secondary" data-act="${runner.paused ? 'timer-resume' : 'timer-pause'}">${runner.paused ? '▶ Fortsett' : '❚❚ Pause'}</button>
+      <button class="btn primary" data-act="timer-finish">Avslutt settet</button>
     </div>`;
 }
 
@@ -651,7 +657,7 @@ function timerRingHTML() {
 
 function timerSub(s) {
   const parts = [];
-  if (s.rep) parts.push(`Rep ${s.rep} of ${s.reps}`);
+  if (s.rep) parts.push(`Rep. ${s.rep} av ${s.reps}`);
   if (s.sub) parts.push(s.sub);
   return parts.join(' · ');
 }
@@ -667,7 +673,7 @@ function updateTimerUI() {
   num.textContent = s.kind === 'work' || s.kind === 'rest' ? fmtClock(runner.left) : Math.max(0, Math.ceil(runner.left));
   document.getElementById('t-label').textContent = s.label;
   document.getElementById('t-sub').textContent = s.kind === 'rest'
-    ? (S && S.restNext === 'exercise' ? 'Get ready for the next exercise' : (S && S.side ? sideName(curEx(), S.side) : ''))
+    ? (S && S.restNext === 'exercise' ? 'Gjør deg klar til neste øvelse' : (S && S.side ? sideName(curEx(), S.side) : ''))
     : timerSub(s);
 }
 
@@ -687,20 +693,20 @@ function viewSummary() {
   return `<div class="workout summary">
     <main class="wmain">
       <div class="big-emoji">🎉</div>
-      <h1 class="title center">Workout complete!</h1>
+      <h1 class="title center">Økta er ferdig!</h1>
       <div class="stats big">
-        <div><b>${fmtClock(S.elapsed)}</b><span>time</span></div>
-        <div><b>${done.length}/${list.length}</b><span>exercises</span></div>
-        <div><b>${sets}</b><span>sets</span></div>
+        <div><b>${fmtClock(S.elapsed)}</b><span>tid</span></div>
+        <div><b>${done.length}/${list.length}</b><span>øvelser</span></div>
+        <div><b>${sets}</b><span>sett</span></div>
       </div>
       <div class="card">
-        <h3>How does your back feel?</h3>
+        <h3>Hvordan kjennes ryggen?</h3>
         <div class="pain-scale" id="pain">${Array.from({ length: 11 }, (_, i) => `<button data-act="pain" data-n="${i}" class="p${i}">${i}</button>`).join('')}</div>
-        <div class="row between muted small"><span>No pain</span><span>Worst</span></div>
-        <textarea id="note" rows="3" placeholder="Notes (optional) – e.g. what felt good or hard"></textarea>
+        <div class="row between muted small"><span>Ingen smerte</span><span>Verst</span></div>
+        <textarea id="note" rows="3" placeholder="Notater (valgfritt) – f.eks. hva som føltes bra eller tungt"></textarea>
       </div>
-      <button class="btn primary big" data-act="save-workout">Save workout</button>
-      <button class="btn ghost" data-act="back-to-workout">Back to exercises</button>
+      <button class="btn primary big" data-act="save-workout">Lagre økta</button>
+      <button class="btn ghost" data-act="back-to-workout">Tilbake til øvelsene</button>
     </main>
   </div>`;
 }
@@ -736,14 +742,14 @@ const actions = {
   'close-sheet': closeSheet,
   start: () => { if (S) go('/workout'); else startWorkout(); },
   resume: () => { unlockAudio(); go('/workout'); },
-  'discard-confirm': () => openSheet(`<h3>Discard this workout?</h3><p class="muted">Progress in this session will be lost.</p>
-    <button class="btn danger" data-act="discard">Discard workout</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`),
+  'discard-confirm': () => openSheet(`<h3>Forkaste denne økta?</h3><p class="muted">Det du har gjort i denne økta går tapt.</p>
+    <button class="btn danger" data-act="discard">Forkast økta</button><button class="btn ghost" data-act="close-sheet">Avbryt</button>`),
   discard: discardWorkout,
-  exit: () => openSheet(`<h3>Leave workout?</h3>
-    <button class="btn primary" data-act="pause-leave">Pause – continue later</button>
-    <button class="btn secondary" data-act="end-now">Finish now &amp; save</button>
-    <button class="btn danger" data-act="discard">Discard workout</button>
-    <button class="btn ghost" data-act="close-sheet">Keep going</button>`),
+  exit: () => openSheet(`<h3>Gå ut av økta?</h3>
+    <button class="btn primary" data-act="pause-leave">Pause – fortsett senere</button>
+    <button class="btn secondary" data-act="end-now">Avslutt nå og lagre</button>
+    <button class="btn danger" data-act="discard">Forkast økta</button>
+    <button class="btn ghost" data-act="close-sheet">Fortsett å trene</button>`),
   'pause-leave': () => { if (S.phase === 'rest') S.phase = 'work'; persist(); go('/'); },
   'end-now': () => { runner.stop(); S.phase = 'summary'; persist(); render(); },
   'back-to-workout': () => { S.phase = 'work'; persist(); render(); },
@@ -761,15 +767,15 @@ const actions = {
   prev: () => {
     const target = sessionList()[S.idx - 1];
     if (!target) return;
-    openSheet(`<h3>Go back to the previous exercise?</h3><p class="muted">${esc(target.name)}</p>
-      <button class="btn secondary" data-act="prev-yes">‹ Go back</button>
-      <button class="btn primary big" data-act="close-sheet">Cancel – stay here</button>`);
+    openSheet(`<h3>Gå tilbake til forrige øvelse?</h3><p class="muted">${esc(target.name)}</p>
+      <button class="btn secondary" data-act="prev-yes">‹ Gå tilbake</button>
+      <button class="btn primary big" data-act="close-sheet">Avbryt – bli her</button>`);
   },
   skip: () => {
     const target = sessionList()[S.idx + 1];
-    openSheet(`<h3>Skip ${esc(curEx().name)}?</h3><p class="muted">${target ? 'Next: ' + esc(target.name) : 'This is the last exercise – skipping finishes the workout.'}</p>
-      <button class="btn secondary" data-act="skip-yes">Skip ›</button>
-      <button class="btn primary big" data-act="close-sheet">Cancel – stay here</button>`);
+    openSheet(`<h3>Hoppe over ${esc(curEx().name)}?</h3><p class="muted">${target ? 'Neste: ' + esc(target.name) : 'Dette er siste øvelse – hopper du over, er økta ferdig.'}</p>
+      <button class="btn secondary" data-act="skip-yes">Hopp over ›</button>
+      <button class="btn primary big" data-act="close-sheet">Avbryt – bli her</button>`);
   },
   'prev-yes': () => { closeSheet(); prevExercise(); },
   'skip-yes': () => { closeSheet(); skipExercise(); },
@@ -782,18 +788,18 @@ const actions = {
     finishWorkout(ui.pain ?? null, note);
     ui.pain = undefined;
   },
-  walk: () => openSheet(`<h3>Log a walk 🚶</h3>
+  walk: () => openSheet(`<h3>Registrer en gåtur 🚶</h3>
     <div class="chips">${[10, 15, 20, 30, 45, 60].map((m) => `<button class="chip" data-act="walk-min" data-n="${m}">${m} min</button>`).join('')}</div>
-    <input type="text" id="walk-note" placeholder="Note (optional)">
-    <button class="btn ghost" data-act="close-sheet">Cancel</button>`),
+    <input type="text" id="walk-note" placeholder="Notat (valgfritt)">
+    <button class="btn ghost" data-act="close-sheet">Avbryt</button>`),
   'walk-min': (el) => {
     const note = document.getElementById('walk-note')?.value.trim() || '';
     store.addHistory({ id: uid(), type: 'walk', date: dayKey(), at: Date.now(), minutes: Number(el.dataset.n), note });
     closeSheet();
-    toast('Walk logged 👍');
+    toast('Gåtur registrert 👍');
     render();
   },
-  'del-hist': (el) => openSheet(`<h3>Delete this entry?</h3><button class="btn danger" data-act="del-hist-yes" data-id="${el.dataset.id}">Delete</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`),
+  'del-hist': (el) => openSheet(`<h3>Slette denne oppføringen?</h3><button class="btn danger" data-act="del-hist-yes" data-id="${el.dataset.id}">Slett</button><button class="btn ghost" data-act="close-sheet">Avbryt</button>`),
   'del-hist-yes': (el) => { store.removeHistory(el.dataset.id); render(); },
   step: (el) => {
     const id = el.closest('[data-ex]').dataset.ex;
@@ -807,28 +813,28 @@ const actions = {
     store.setOverride(id, patch);
     render();
   },
-  'reset-ex': () => { const id = route().slice(6); store.resetOverride(id); toast('Reset to the original plan'); render(); },
+  'reset-ex': () => { const id = route().slice(6); store.resetOverride(id); toast('Tilbakestilt til den opprinnelige planen'); render(); },
   'ex-rest': (el) => { store.setSetting('exerciseRest', Number(el.dataset.n)); render(); },
   ready: (el) => { store.setSetting('getReady', Number(el.dataset.n)); render(); },
-  'test-sound': () => { unlockAudio(); fx.tick(); setTimeout(() => fx.start(), 400); setTimeout(() => fx.say('Switch to right leg'), 900); },
+  'test-sound': () => { unlockAudio(); fx.tick(); setTimeout(() => fx.start(), 400); setTimeout(() => fx.say('Bytt til høyre bein'), 900); },
   'check-update': async (el) => {
-    el.disabled = true; el.textContent = 'Checking…';
+    el.disabled = true; el.textContent = 'Sjekker …';
     const r = await checkForUpdates();
-    el.disabled = false; el.textContent = 'Check for updates';
-    toast({ available: 'New version found – tap Update now', latest: 'You have the latest version', offline: 'Could not check – are you online?', unsupported: 'Updates work in the installed app' }[r]);
+    el.disabled = false; el.textContent = 'Se etter oppdateringer';
+    toast({ available: 'Ny versjon funnet – trykk «Oppdater nå»', latest: 'Du har nyeste versjon', offline: 'Kunne ikke sjekke – er du på nett?', unsupported: 'Oppdateringer fungerer i den installerte appen' }[r]);
   },
   export: () => {
-    if (window.AndroidApp) { window.AndroidApp.saveFile(`rehab-backup-${dayKey()}.json`, store.exportJSON()); return; }
+    if (window.AndroidApp) { window.AndroidApp.saveFile(`ryggtrening-backup-${dayKey()}.json`, store.exportJSON()); return; }
     const blob = new Blob([store.exportJSON()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `rehab-backup-${dayKey()}.json`;
+    a.download = `ryggtrening-backup-${dayKey()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
-  'reset-all': () => openSheet(`<h3>Delete all data?</h3><p class="muted">History, settings and plan changes will be removed from this phone.</p>
-    <button class="btn danger" data-act="reset-all-yes">Delete everything</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`),
-  'reset-all-yes': () => { runner.stop(); store.resetAll(); S = null; toast('All data deleted'); go('/'); },
+  'reset-all': () => openSheet(`<h3>Slette alle data?</h3><p class="muted">Historikk, innstillinger og endringer i planen fjernes fra denne telefonen.</p>
+    <button class="btn danger" data-act="reset-all-yes">Slett alt</button><button class="btn ghost" data-act="close-sheet">Avbryt</button>`),
+  'reset-all-yes': () => { runner.stop(); store.resetAll(); S = null; toast('Alle data er slettet'); go('/'); },
   update: applyUpdate,
 };
 
@@ -846,7 +852,7 @@ document.addEventListener('change', (e) => {
   if (el.dataset.setting) { store.setSetting(el.dataset.setting, el.checked); return; }
   if (el.id === 'import-file' && el.files[0]) {
     el.files[0].text().then((t) => {
-      try { store.importJSON(t); S = null; toast('Backup imported'); render(); } catch (err) { toast(err.message || 'Import failed'); }
+      try { store.importJSON(t); S = null; toast('Sikkerhetskopien er importert'); render(); } catch (err) { toast(err.message || 'Importen mislyktes'); }
     });
     return;
   }
@@ -875,7 +881,7 @@ window.addEventListener('hashchange', render);
 
 // ---------------------------------------------------------------- updates
 function showUpdateBanner() {
-  $banner.innerHTML = `<span>Version ${esc(updateVersion() || '')} is available.</span><button data-act="update">Update now</button>`;
+  $banner.innerHTML = `<span>Versjon ${esc(updateVersion() || '')} er klar.</span><button data-act="update">Oppdater nå</button>`;
   $banner.classList.add('show');
 }
 initUpdates(showUpdateBanner);

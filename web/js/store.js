@@ -59,7 +59,7 @@ export const store = {
   exportJSON() { return JSON.stringify({ app: 'rehab', exportedAt: new Date().toISOString(), ...data }, null, 2); },
   importJSON(text) {
     const d = JSON.parse(text);
-    if (!d || !Array.isArray(d.history)) throw new Error('Not a valid backup file');
+    if (!d || !Array.isArray(d.history)) throw new Error('Ikke en gyldig sikkerhetskopi');
     data = { ...blank(), settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, overrides: d.overrides || {}, history: d.history, current: null, lastReps: d.lastReps || {} };
     save();
   },
@@ -88,12 +88,14 @@ export function activePlan() {
   return plan().filter((e) => e.enabled);
 }
 
+const PER_SIDE = { leg: ' per bein', direction: ' hver vei', side: ' per side' };
+
 export function targetText(ex) {
   const reps = ex.repsMin === ex.repsMax || !ex.repsMax ? `${ex.repsMin}` : `${ex.repsMin}–${ex.repsMax}`;
-  const side = ex.perSide ? ` each ${ex.sideWord || 'side'}` : '';
-  if (ex.type === 'time') return `${ex.sets} × ${ex.duration} s${side}`;
-  if (ex.type === 'hold') return `${ex.sets} × ${reps} reps · hold ${ex.hold} s${side}`;
-  return `${ex.sets} × ${reps} reps${side}`;
+  const side = ex.perSide ? PER_SIDE[ex.sideWord || 'side'] : '';
+  if (ex.type === 'time') return `${ex.sets} × ${ex.duration} sek${side}`;
+  if (ex.type === 'hold') return `${ex.sets} × ${reps} rep. · hold ${ex.hold} sek${side}`;
+  return `${ex.sets} × ${reps} rep.${side}`;
 }
 
 // ---- dates ----

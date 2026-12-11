@@ -21,7 +21,7 @@ public class InstallReceiver extends BroadcastReceiver {
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
-                Toast.makeText(context, "Update failed" + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show();
+                Toast.makeText(context, "Oppdateringen mislyktes" + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show();
             }
         }
     }

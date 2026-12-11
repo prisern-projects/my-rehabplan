@@ -1,322 +1,322 @@
-// Rehab plan: "Back rehabilitation" from Aktiv Fysioterapi Nittedal (ExorLive, updated plan Nov 2026).
-// Translated from Norwegian. Values marked "default" were not given on the sheet
-// and can be changed in Settings inside the app.
+// Rehabplan: «Opptrening rygg» fra Aktiv Fysioterapi Nittedal (ExorLive, oppdatert plan nov. 2026).
+// Verdier merket «standard» står ikke på arket og kan endres under Plan i appen.
 //
-// Exercise types:
-//   reps  – tap-to-count reps, then rest between sets
-//   time  – countdown timer per set (e.g. balance, plank, stretch)
-//   hold  – each rep is a timed hold followed by a relax period
+// Øvelsestyper:
+//   reps  – skriv inn antall repetisjoner, så pause mellom settene
+//   time  – nedtelling per sett (f.eks. planke, tøyning)
+//   hold  – hver repetisjon er et hold etterfulgt av avslapning
 //
-// perSide: the set is done once for each side (left, then right).
+// perSide: settet gjøres én gang per side (venstre, så høyre).
+// sideWord: 'side' (standard), 'leg' (bein) eller 'direction' (retning).
 
-export const PLAN_NOTE = 'Train 3 times a week.';
+export const PLAN_NOTE = 'Tren 3 ganger i uka.';
 export const WEEKLY_GOAL = 3;
 
 const SHEET = [
   {
     id: 'squat',
-    name: 'Squat with kettlebell',
-    area: 'Legs',
+    name: 'Knebøy med kettlebell',
+    area: 'Bein',
     type: 'reps',
     weight: '10 kg kettlebell',
     sets: 3, repsMin: 8, repsMax: 10, rest: 30,
     steps: [
-      'Hold a 10 kg kettlebell in front of your chest.',
-      'Stand with your feet shoulder-width apart.',
-      'Bend down until your knees are at roughly 90 degrees, then press back up.',
-      'Keep your back straight and look straight ahead.',
+      'Hold en kettlebell på 10 kg foran brystet.',
+      'Stå med skulderbreddes avstand mellom føttene.',
+      'Bøy deg ned til knærne er i ca. 90 grader, og press deg opp igjen.',
+      'Hold ryggen rett og se rett fram.',
     ],
-    tip: 'Alternative: hold the deep sitting position for a few seconds before pressing up.',
+    tip: 'Alternativ: Hold den dype sittestillingen noen sekunder før du presser deg opp.',
   },
   {
     id: 'calf-raise',
     sideWord: 'leg',
-    name: 'Single-leg calf raise on step with weight',
-    area: 'Legs',
+    name: 'Tåhev på stepkasse, ett bein, med vekt',
+    area: 'Bein',
     type: 'reps',
-    weight: 'Hold a weight',
+    weight: 'Hold en vekt',
     sets: 3, repsMin: 8, repsMax: 10, rest: 30,
     perSide: true,
     steps: [
-      'Stand on the edge of a step (a stair or bench also works) so your heels are free.',
-      'Hold a weight (e.g. a dumbbell or the kettlebell) in your hand.',
-      'Keep your feet about hip-width apart.',
-      'Lift your heels and press up onto your toes.',
-      'Lower back to the starting position and repeat.',
+      'Stå på kanten av en stepkasse (trapp eller benk går også) slik at hælene er fri.',
+      'Hold en vekt (f.eks. en manual eller kettlebellen) i hånden.',
+      'Ha omtrent hoftebreddes avstand mellom føttene.',
+      'Løft hælene og press deg opp på tærne.',
+      'Senk tilbake til utgangsstillingen og gjenta.',
     ],
-    tip: 'Can be done with or without holding on to something for support.',
+    tip: 'Kan gjøres med eller uten å holde deg fast i noe.',
   },
   {
     id: 'band-row',
-    name: 'Standing row with band',
-    area: 'Upper back',
+    name: 'Stående roing med strikk',
+    area: 'Øvre rygg',
     type: 'reps',
     sets: 3, repsMin: 10, repsMax: 10, rest: 30,
     steps: [
-      'Anchor the band low on the wall bars.',
-      'Stand with feet apart, facing the wall, one handle in each hand.',
-      'Start with your arms straight out in front of you.',
-      'Pull the handles toward your stomach.',
-      'Return slowly.',
+      'Fest strikken lavt i ribbeveggen.',
+      'Stå med beina litt fra hverandre, vendt mot veggen, med ett håndtak i hver hånd.',
+      'Start med strake armer rett fram.',
+      'Trekk håndtakene inn mot magen.',
+      'Gå rolig tilbake.',
     ],
   },
   {
     id: 'pelvic-tilt-situp',
-    name: 'Pelvic tilt with small sit-ups',
-    area: 'Core',
+    name: 'Bekkenvipp med små sit-ups',
+    area: 'Kjerne',
     type: 'reps',
     sets: 3, repsMin: 8, repsMax: 10, rest: 30,
     steps: [
-      'Lie on your back with knees bent and feet on the floor.',
-      'Press your lower back down into the floor.',
-      'Lift your head and shoulders slightly off the floor in a small sit-up.',
+      'Ligg på ryggen med bøyde knær og føttene i gulvet.',
+      'Press korsryggen ned mot gulvet.',
+      'Løft hode og skuldre litt fra gulvet i en liten sit-up.',
     ],
   },
   {
     id: 'cat-cow',
-    name: 'Cat-cow (round and arch back)',
-    area: 'Mobility',
+    name: 'Firfotstående krum og svai rygg',
+    area: 'Mobilitet',
     type: 'reps',
-    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     steps: [
-      'Get down on all fours.',
-      'Round your back and look down.',
-      'Then gently arch your back.',
-      'Do not go all the way to the end position.',
+      'Stå på alle fire.',
+      'Krum ryggen og se ned.',
+      'Svai deretter forsiktig i ryggen.',
+      'Ikke gå helt ut i ytterstillingen.',
     ],
-    tip: 'Move slowly and smoothly.',
+    tip: 'Beveg deg rolig og jevnt.',
   },
   {
     id: 'dead-bug',
     name: 'Dead bug',
-    area: 'Core',
+    area: 'Kjerne',
     type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     steps: [
-      'Lie on your back with hips and knees bent to 90 degrees and your arms raised above your chest.',
-      'Activate the lowest, deepest part of your stomach muscles: pull your belly button in toward your spine and make a "flat stomach".',
-      'At the same time, lower one arm and the opposite leg.',
-      'Bring them back up and repeat with the other arm and leg.',
+      'Ligg på ryggen med 90 grader i hofter og knær og armene løftet over brystet.',
+      'Aktiver den nederste, dypeste delen av magemusklene: trekk navlen inn mot ryggraden og lag «flat mage».',
+      'Senk samtidig den ene armen og motsatt bein.',
+      'Før dem tilbake og gjenta med den andre armen og beinet.',
     ],
-    tip: 'Keep your lower back pressed to the floor. Count each side as one rep.',
+    tip: 'Hold korsryggen inntil gulvet. Tell hver side som én repetisjon.',
   },
   {
     id: 'bridge-leg-curl-ball',
-    name: 'Glute bridge and leg curl on ball',
-    area: 'Back',
+    name: 'Seteløft og leg curl med ball',
+    area: 'Rygg',
     type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     steps: [
-      'Lie with both legs on the ball and your arms along your sides.',
-      'Find a neutral position in your back and pelvis and make a "flat stomach".',
-      'Lift your pelvis until you are resting on your shoulder blades.',
-      'Pull your feet toward your bottom by bending your knees.',
-      'Roll the ball back out and repeat.',
+      'Ligg med begge beina på ballen og armene langs siden.',
+      'Finn nøytralstilling i rygg og bekken, og lag «flat mage».',
+      'Løft bekkenet til du hviler på skulderbladene.',
+      'Trekk føttene inn mot setet ved å bøye knærne.',
+      'Rull ballen ut igjen og gjenta.',
     ],
   },
   {
     id: 'seated-pelvic-tilt-ball',
-    name: 'Seated pelvic tilt on ball',
-    area: 'Mobility',
+    name: 'Sittende bekkenvipp på stor ball',
+    area: 'Mobilitet',
     type: 'reps',
-    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // standard
     steps: [
-      'Sit on the ball with a good, stable posture. Keep your pelvis in a neutral position.',
-      'Tilt your pelvis forward so your lower back arches.',
-      'Then tilt your pelvis slowly back so the curve at the bottom of your back straightens out.',
-      'Return to neutral and repeat.',
+      'Sitt på ballen med en god og stabil holdning. Ha bekkenet i nøytralstilling.',
+      'Vipp bekkenet fram slik at du svaier i korsryggen.',
+      'Vipp så bekkenet rolig bakover slik at svaien nederst i ryggen rettes ut.',
+      'Gå tilbake til nøytral og gjenta.',
     ],
   },
   {
     id: 'band-side-steps',
     sideWord: 'direction',
-    name: 'Side steps with band',
-    area: 'Hips',
+    name: 'Sideveis gange med strikk',
+    area: 'Hofter',
     type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard
     perSide: true,
     steps: [
-      'Take small steps sideways with your feet pointing straight ahead.',
-      'Keep your core and glute muscles engaged.',
+      'Ta små skritt sidelengs med tærne pekende rett fram.',
+      'Hold mage- og setemusklene aktive.',
     ],
-    tip: 'Count steps in one direction, then go back the other way.',
+    tip: 'Tell skrittene i én retning, og gå så tilbake den andre veien.',
   },
   {
     id: 'biceps-curl',
-    name: 'Standing biceps curl with dumbbells',
-    area: 'Arms',
+    name: 'Stående bicepscurl med manualer',
+    area: 'Armer',
     type: 'reps',
     weight: '12 kg',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard
     steps: [
-      'Stand with the dumbbells hanging down at your sides.',
-      'Bend your elbows and lift the dumbbells all the way up while turning your palms outward.',
-      'Lower slowly back down.',
+      'Stå med manualene hengende ned langs siden.',
+      'Bøy albuene og løft manualene helt opp mens du vrir håndflatene utover.',
+      'Senk rolig ned igjen.',
     ],
   },
   {
     id: 'pushup',
-    name: 'Push-up',
-    area: 'Upper body',
+    name: 'Pushup',
+    area: 'Overkropp',
     type: 'reps',
     sets: 3, repsMin: 8, repsMax: 10, rest: 30,
     steps: [
-      'Place your hands about shoulder-width apart.',
-      'Keep your body stable and straight.',
-      'Lower yourself in a controlled way toward the floor, chest first.',
-      'Press back up until your arms are fully straight.',
-      'Avoid arching your lower back or bending at the hips.',
+      'Plasser hendene omtrent i skulderbreddes avstand.',
+      'Hold kroppen stabil og rett.',
+      'Senk deg kontrollert mot gulvet, brystet først.',
+      'Press deg opp igjen til armene er helt strake.',
+      'Unngå å svaie i korsryggen eller knekke i hoftene.',
     ],
   },
   {
     id: 'plank',
-    name: 'Plank on elbows and toes',
-    // sheet no. 12: "Plank on elbows and toes + mountain climber"
-    area: 'Core',
+    name: 'Planke på albuer og tær',
+    // ark nr. 12: «Planke på albuer og tær + mountain climber»
+    area: 'Kjerne',
     type: 'time',
     sets: 2, duration: 30, rest: 30,
     steps: [
-      'Support yourself on your toes and elbows.',
-      'Find the neutral position of your back and pelvis.',
-      'Make a "flat stomach" and hold this position.',
+      'Støtt deg på tær og albuer.',
+      'Finn nøytralstillingen i rygg og bekken.',
+      'Lag «flat mage» og hold denne stillingen.',
     ],
-    tip: 'The sheet says 20–30 seconds – start with what you can hold with good form.',
+    tip: 'Arket sier 20–30 sekunder – start med det du klarer å holde med god teknikk.',
   },
   {
     id: 'plank-pelvis-tilt',
-    sameSheetNo: true, // second part of sheet no. 13
-    name: 'Plank with side-to-side pelvis tilt',
-    area: 'Core',
+    sameSheetNo: true, // del av ark nr. 12
+    name: 'Planke med bekkenvipp fra side til side',
+    area: 'Kjerne',
     type: 'reps',
     sets: 2, repsMin: 5, repsMax: 5, rest: 30,
     perSide: true,
     steps: [
-      'Get into the plank on elbows and toes.',
-      'Tilt your pelvis slowly from side to side.',
-      'Do 5 to each side.',
+      'Gå opp i planke på albuer og tær.',
+      'Vipp bekkenet rolig fra side til side.',
+      'Gjør 5 til hver side.',
     ],
   },
   {
     id: 'mountain-climber',
-    sameSheetNo: true, // third part of sheet no. 12
+    sameSheetNo: true, // tredje del av ark nr. 12
     name: 'Mountain climber',
-    area: 'Core',
+    area: 'Kjerne',
     type: 'reps',
-    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     steps: [
-      'Start in a high plank on your hands, hands under your shoulders.',
-      'Make a "flat stomach" and keep your back in a neutral position.',
-      'Pull one knee toward your chest, then switch legs.',
-      'Keep a steady, controlled pace without letting your hips bounce.',
+      'Start i høy planke på hendene, med hendene under skuldrene.',
+      'Lag «flat mage» og hold ryggen i nøytralstilling.',
+      'Trekk det ene kneet mot brystet, og bytt bein.',
+      'Hold et jevnt, kontrollert tempo uten at hoftene hopper.',
     ],
-    tip: 'Not described on the sheet – this is the standard version. Count each leg as one rep.',
+    tip: 'Ikke beskrevet på arket – dette er standardvarianten. Tell hvert bein som én repetisjon.',
   },
   {
     id: 'side-plank',
-    name: 'Side plank on elbow',
-    area: 'Core',
+    name: 'Sideplanke på albue',
+    area: 'Kjerne',
     type: 'reps',
     sets: 3, repsMin: 10, repsMax: 10, rest: 30,
     perSide: true,
     steps: [
-      'Lie on your side and support yourself on one elbow.',
-      'Lift your hip off the floor and find a neutral position in your back and pelvis.',
-      'Lower slowly and lift again.',
+      'Ligg på siden og støtt deg på den ene albuen.',
+      'Løft hofta fra gulvet og finn nøytralstilling i rygg og bekken.',
+      'Senk rolig og løft igjen.',
     ],
-    tip: 'The sheet says 3 sets of 10 – done here as 10 hip lifts on each side.',
+    tip: 'Arket sier 3 sett à 10 – her gjort som 10 hofteløft på hver side.',
   },
   {
     id: 'quadruped-rotation',
-    name: 'Upper-body rotation on all fours',
-    area: 'Mobility',
+    name: 'Firfotstående rotasjon av overkropp og arm',
+    area: 'Mobilitet',
     type: 'reps',
-    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 2, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     perSide: true,
     steps: [
-      'Get down on all fours.',
-      'Take the active arm out to the side and up.',
-      'Rotate your upper body and follow the movement of the arm.',
-      'Repeat to the other side.',
+      'Stå på alle fire.',
+      'Før den aktive armen ut til siden og opp.',
+      'Roter overkroppen og følg armens bevegelse.',
+      'Gjenta til den andre siden.',
     ],
   },
   {
     id: 'dips',
     name: 'Dips',
-    area: 'Upper body',
+    area: 'Overkropp',
     type: 'reps',
-    sets: 3, repsMin: 8, repsMax: 8, rest: 30, // default
+    sets: 3, repsMin: 8, repsMax: 8, rest: 30, // standard
     steps: [
-      'Let your body weight hang on straight arms.',
-      'Keep your shoulders down, away from your ears.',
-      'Bend your knees and lower your body slowly until your upper arms are about horizontal.',
-      'Press back up.',
+      'La kroppsvekten henge på strake armer.',
+      'Hold skuldrene nede, bort fra ørene.',
+      'Bøy knærne og senk kroppen rolig til overarmene er omtrent vannrette.',
+      'Press deg opp igjen.',
     ],
   },
   {
     id: 'pull-up',
-    name: 'Pull-up',
-    area: 'Upper back',
+    name: 'Pullup',
+    area: 'Øvre rygg',
     type: 'reps',
-    sets: 3, repsMin: 5, repsMax: 8, rest: 30, // default – not given on sheet
+    sets: 3, repsMin: 5, repsMax: 8, rest: 30, // standard – står ikke på arket
     steps: [
-      'Hang from the bar with a wide grip.',
-      'Pull yourself straight up until your neck is level with the bar.',
-      'Lower yourself slowly back down.',
-      'Keep your gaze forward and slightly down throughout the movement.',
+      'Heng i stanga med bredt grep.',
+      'Trekk deg rett opp til halsen er på høyde med stanga.',
+      'Senk deg rolig ned igjen.',
+      'Hold blikket fram og litt ned gjennom hele bevegelsen.',
     ],
-    tip: 'If you can\'t do full reps yet, do as many as you can with good form.',
+    tip: 'Klarer du ikke alle repetisjonene ennå, gjør så mange du klarer med god teknikk.',
   },
   {
     id: 'pallof-press',
-    name: 'Standing Pallof press with band',
-    area: 'Core',
+    name: 'Stående Pallof press med strikk',
+    area: 'Kjerne',
     type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     perSide: true,
     steps: [
-      'Stand upright with your side to where the band is anchored.',
-      'Hold the handle with both hands at chest height, close to your body.',
-      'Brace your stomach and back.',
-      'Press your hands straight out in front of you without letting your body twist.',
-      'Bring your hands slowly back to your chest.',
+      'Stå oppreist med siden mot der strikken er festet.',
+      'Hold håndtaket med begge hender i brysthøyde, inntil kroppen.',
+      'Stram mage og rygg.',
+      'Press hendene rett fram uten at kroppen vris.',
+      'Før hendene rolig tilbake til brystet.',
     ],
-    tip: 'Do one side, then turn around and do the other side.',
+    tip: 'Gjør én side, snu deg og gjør den andre siden.',
   },
   {
     id: 'cable-rotation',
-    name: 'Standing rotation with straight arms (cable)',
-    area: 'Core',
+    name: 'Stående rotasjon med strake armer i kabelmaskin',
+    area: 'Kjerne',
     type: 'reps',
-    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // default – not given on sheet
+    sets: 3, repsMin: 10, repsMax: 10, rest: 30, // standard – står ikke på arket
     perSide: true,
     steps: [
-      'Hold the handle at belly-button height with straight arms.',
-      'Stand with your upper body rotated toward the machine.',
-      'Turn your upper body and swing your arms across to the other side.',
-      'Return slowly and repeat.',
+      'Hold håndtaket i navlehøyde med strake armer.',
+      'Stå med overkroppen rotert mot maskinen.',
+      'Vri overkroppen og sving armene over til den andre siden.',
+      'Gå rolig tilbake og gjenta.',
     ],
-    tip: 'Do one side, then turn around and do the other. A band anchored at the same height also works.',
+    tip: 'Gjør én side, snu deg og gjør den andre. En strikk festet i samme høyde fungerer også.',
   },
   {
     id: 'hamstring-stretch',
     sideWord: 'leg',
-    name: 'Lying hamstring stretch',
-    area: 'Stretch',
+    name: 'Ryggliggende tøyning av baksida lår',
+    area: 'Tøyning',
     type: 'time',
     sets: 3, duration: 20, rest: 30,
     perSide: true,
     steps: [
-      'Lie on your back.',
-      'Lift one leg and hold around it with your hands.',
-      'Hold the stretch for 10–20 seconds.',
+      'Ligg på ryggen.',
+      'Løft det ene beinet og hold rundt det med hendene.',
+      'Hold tøyningen i 10–20 sekunder.',
     ],
-    tip: 'The sheet says 2–3 sets.',
+    tip: 'Arket sier 2–3 sett.',
   },
 ];
 
-// Workout order: a short warm-up, then the heavy strength exercises while you
-// are fresh, then the lighter band/cable work, then core on the floor, and
-// finish with the stretch. `sheetNo` is the number on the physio's sheet.
+// Rekkefølge: kort oppvarming, så de tunge styrkeøvelsene mens du er uthvilt,
+// så lettere strikk/kabel, så kjerne på gulvet, og avslutt med tøyning.
+// `sheetNo` er nummeret på fysioterapeutens ark.
 const ORDER = [
   // warm-up
   'cat-cow',                 // mobility on all fours

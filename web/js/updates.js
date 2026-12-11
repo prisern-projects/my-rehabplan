@@ -4,7 +4,7 @@ const native = window.AndroidApp;
 let available = null;
 let pending = null;
 
-export function appVersion() { return native ? native.version() : 'browser preview'; }
+export function appVersion() { return native ? native.version() : 'nettleser-forhåndsvisning'; }
 
 export function initUpdates(onAvailable) {
   window.onNativeUpdate = (version) => { available = version; onAvailable(version); };

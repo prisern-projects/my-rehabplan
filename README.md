@@ -1,4 +1,4 @@
-# Back Rehab
+# Ryggtrening (Back Rehab)
 
 Android app for following my back rehabilitation plan from Aktiv Fysioterapi Nittedal
 ("Opptrening rygg", 05.11.2026), translated to English.

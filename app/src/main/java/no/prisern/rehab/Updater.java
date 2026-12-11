@@ -66,15 +66,15 @@ final class Updater {
     }
 
     static void install(Activity a) {
-        if (latestApkUrl == null) { toast(a, "No update found yet – try “Check for updates”"); return; }
-        if (installing) { toast(a, "Update is already downloading…"); return; }
+        if (latestApkUrl == null) { toast(a, "Ingen oppdatering funnet ennå – prøv «Se etter oppdateringer»"); return; }
+        if (installing) { toast(a, "Oppdateringen lastes allerede ned …"); return; }
         if (!a.getPackageManager().canRequestPackageInstalls()) {
-            toast(a, "Allow “Install unknown apps” for Back Rehab, then tap Update again");
+            toast(a, "Tillat «Installer ukjente apper» for Ryggtrening, og trykk Oppdater igjen");
             a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
             return;
         }
         installing = true;
-        toast(a, "Downloading version " + latestVersion + "…");
+        toast(a, "Laster ned versjon " + latestVersion + " …");
         new Thread(() -> {
             PackageInstaller.Session session = null;
             try {
@@ -103,7 +103,7 @@ final class Updater {
                 session.close();
             } catch (Exception e) {
                 if (session != null) session.abandon();
-                toast(a, "Update failed: " + e.getMessage());
+                toast(a, "Oppdateringen mislyktes: " + e.getMessage());
             } finally {
                 installing = false;
             }

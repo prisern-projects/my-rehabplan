@@ -62,5 +62,5 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "Back Rehab $VERSION" > notes.md
-          gh release create "v$VERSION" dist/*.apk --target "$GITHUB_SHA" --title "Back Rehab $VERSION" --notes-file notes.md
+          [ -s notes.md ] || echo "Ryggtrening $VERSION" > notes.md
+          gh release create "v$VERSION" dist/*.apk --target "$GITHUB_SHA" --title "Ryggtrening $VERSION" --notes-file notes.md
