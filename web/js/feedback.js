@@ -52,7 +52,7 @@ export const fx = {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'nb-NO';
+      u.lang = 'en-US';
       u.rate = 1.05;
       speechSynthesis.speak(u);
     } catch { /* ignore */ }

@@ -1,5 +1,5 @@
 // Local persistence. Everything lives in this phone's browser storage.
-import { EXERCISES } from './exercises.js';
+import { EXERCISES, PLANS } from './exercises.js';
 
 const KEY = 'rehab-app-v1';
 
@@ -59,7 +59,7 @@ export const store = {
   exportJSON() { return JSON.stringify({ app: 'rehab', exportedAt: new Date().toISOString(), ...data }, null, 2); },
   importJSON(text) {
     const d = JSON.parse(text);
-    if (!d || !Array.isArray(d.history)) throw new Error('Ikke en gyldig sikkerhetskopi');
+    if (!d || !Array.isArray(d.history)) throw new Error('Not a valid backup file');
     data = { ...blank(), settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, overrides: d.overrides || {}, history: d.history, current: null, lastReps: d.lastReps || {} };
     save();
   },
@@ -84,18 +84,26 @@ export function plan() {
   return EXERCISES.map((ex) => ({ enabled: true, ...ex, ...store.override(ex.id) }));
 }
 
-export function activePlan() {
-  return plan().filter((e) => e.enabled);
+export function getPlan(planId) {
+  return PLANS.find((p) => p.id === planId) || PLANS[0];
 }
 
-const PER_SIDE = { leg: ' per bein', direction: ' hver vei', side: ' per side' };
+// Exercises of one workout (A or B) in workout order, including ones switched off.
+export function planExercises(planId) {
+  const all = plan();
+  return getPlan(planId).ids.map((id) => all.find((e) => e.id === id)).filter(Boolean);
+}
+
+export function activePlan(planId) {
+  return planExercises(planId).filter((e) => e.enabled);
+}
 
 export function targetText(ex) {
   const reps = ex.repsMin === ex.repsMax || !ex.repsMax ? `${ex.repsMin}` : `${ex.repsMin}–${ex.repsMax}`;
-  const side = ex.perSide ? PER_SIDE[ex.sideWord || 'side'] : '';
-  if (ex.type === 'time') return `${ex.sets} × ${ex.duration} sek${side}`;
-  if (ex.type === 'hold') return `${ex.sets} × ${reps} rep. · hold ${ex.hold} sek${side}`;
-  return `${ex.sets} × ${reps} rep.${side}`;
+  const side = ex.perSide ? ` each ${ex.sideWord || 'side'}` : '';
+  if (ex.type === 'time') return `${ex.sets} × ${ex.duration} s${side}`;
+  if (ex.type === 'hold') return `${ex.sets} × ${reps} reps · hold ${ex.hold} s${side}`;
+  return `${ex.sets} × ${reps} reps${side}`;
 }
 
 // ---- dates ----

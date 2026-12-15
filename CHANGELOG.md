@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0] – 2026-12-15
+- The app is back in English.
+- The plan is split into two shorter workouts that you alternate:
+  - **Workout A – Push & legs** (~35 min): warm-up, dips, push-ups, squat, calf raise, plank variations, dead bug, sit-ups, stretch.
+  - **Workout B – Pull & rotation** (~40 min): warm-up, pull-ups, biceps curl, band row, side steps, bridge on ball, Pallof press, cable rotation, side plank, stretch.
+- The home screen suggests the workout you didn't do last time, with a button to do the other one instead.
+- History shows which workout you did.
+
 ## [1.4.0] – 2026-12-11
 - Hele appen er nå på norsk: menyer, knapper, øvelsesnavn, beskrivelser og tips.
 - Øvelsesnavnene følger fysioterapeutens ark.

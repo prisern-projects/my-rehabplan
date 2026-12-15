@@ -130,11 +130,7 @@ public class MainActivity extends Activity {
 
         tts = new TextToSpeech(this, status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
-            if (!ttsReady) return;
-            // Norsk stemme; faller tilbake til engelsk hvis norsk ikke er installert.
-            int r = tts.setLanguage(new Locale("nb", "NO"));
-            if (r < 0) r = tts.setLanguage(new Locale("no", "NO"));
-            if (r < 0) tts.setLanguage(Locale.US);
+            if (ttsReady) tts.setLanguage(Locale.US);
         });
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -264,17 +260,17 @@ public class MainActivity extends Activity {
                     cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
                     cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
                     Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                    if (uri == null) throw new Exception("Kunne ikke opprette filen");
+                    if (uri == null) throw new Exception("Could not create file");
                     try (OutputStream out = getContentResolver().openOutputStream(uri)) { out.write(bytes); }
-                    toast("Lagret i Nedlastinger: " + name);
+                    toast("Saved to Downloads: " + name);
                 } else {
                     File dir = getExternalFilesDir(null);
                     File f = new File(dir, name);
                     try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
-                    toast("Lagret: " + f.getAbsolutePath());
+                    toast("Saved: " + f.getAbsolutePath());
                 }
             } catch (Exception e) {
-                toast("Kunne ikke lagre sikkerhetskopien: " + e.getMessage());
+                toast("Could not save backup: " + e.getMessage());
             }
         }
     }
